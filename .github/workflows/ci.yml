@@ -16,16 +16,16 @@ concurrency:
 
 jobs:
   test:
-    name: iOS ${{ matrix.ios }} (Xcode 27.3)
+    name: latest iOS ${{ matrix.ios_major }}.x (Xcode 27.3)
     if: github.repository_id == '1425105771' && github.repository_owner_id == '350999201'
     runs-on: xcode-runnerkit-public
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        ios: ['26.5', '27.3']
+        ios_major: ['26', '27']
     env:
-      SIMULATOR_OS: ${{ matrix.ios }}
+      IOS_MAJOR: ${{ matrix.ios_major }}
     steps:
       - name: Verify Xcode 27.3 in the public VM
         run: xcodebuild -version | grep -Fx 'Xcode 27.3'
@@ -40,7 +40,12 @@ jobs:
       - name: Start the iOS Simulator before building
         timeout-minutes: 2
         run: |
-          runtime="com.apple.CoreSimulator.SimRuntime.iOS-${SIMULATOR_OS//./-}"
+          runtime=$(xcrun simctl list runtimes --json | jq -er --arg major "$IOS_MAJOR" '
+            .runtimes
+            | map(select(.isAvailable and (.identifier | startswith("com.apple.CoreSimulator.SimRuntime.iOS-\($major)-"))))
+            | max_by(.version | split(".") | map(tonumber))
+            | .identifier // error("No available iOS \($major).x Simulator runtime")')
+          echo "Testing with $runtime"
           simulator_id="$(xcrun simctl create "WebKitTestWorkarounds CI" com.apple.CoreSimulator.SimDeviceType.iPhone-17 "$runtime")"
           echo "SIMULATOR_UDID=${simulator_id}" >> "$GITHUB_ENV"
           xcrun simctl boot "$simulator_id"
@@ -76,7 +81,7 @@ jobs:
         if: always() && (failure() || cancelled())
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-results-ios-${{ matrix.ios }}-${{ github.run_attempt }}
+          name: test-results-ios-${{ matrix.ios_major }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/TestResults.xcresult
             ${{ runner.temp }}/SimulatorDerivedData/Logs/Test
