@@ -71,7 +71,7 @@ This uses private WebKit APIs and affects all new web views in the current proce
 
 ## Intelligence Tasks workaround
 
-Call `IntelligenceTasksWorkaround.stop()` before testing and `restore()` afterward, both on the main actor. Always attempt restoration, including when stopping the service or running the tests fails, and report restoration errors. See [Stopping and restoring Intelligence Tasks](https://lynnswap.github.io/WebKitTestWorkarounds/documentation/webkittestworkarounds/intelligencetasks/) for a complete example.
+Call `IntelligenceTasksWorkaround.stop()` before testing and `restore()` afterward, both on the main actor. Always attempt restoration, including when stopping the service or running the tests fails, and report restoration errors. See [Stopping and restoring Intelligence Tasks](https://lynns-lab.github.io/WebKitTestWorkarounds/documentation/webkittestworkarounds/intelligencetasks/) for a complete example.
 
 This API is available only on iOS/iPadOS Simulator and affects the entire current device. Exiting the calling process does not restore the service. Coordinate its use with other tests and processes that use the same Simulator. `AppIntentsLiveEntityService` is outside the scope of this workaround.
 
@@ -81,7 +81,7 @@ When updating from `WebKitScreenTimeWorkaround` 0.3.0, use the package URL and `
 
 ## Documentation
 
-[API documentation](https://lynnswap.github.io/WebKitTestWorkarounds/documentation/webkittestworkarounds/)
+[API documentation](https://lynns-lab.github.io/WebKitTestWorkarounds/documentation/webkittestworkarounds/)
 
 ## Tests
 
