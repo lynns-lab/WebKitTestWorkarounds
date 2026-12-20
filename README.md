@@ -17,7 +17,7 @@ On macOS, the WKWebView occlusion workaround disables window occlusion detection
 Add the package in Xcode using this URL:
 
 ```text
-https://github.com/lynnswap/WebKitTestWorkarounds
+https://github.com/lynns-lab/WebKitTestWorkarounds
 ```
 
 Choose the `main` branch and add the `WebKitTestWorkarounds` product to the target that creates your web views.
@@ -26,7 +26,7 @@ For a Swift package, add this dependency:
 
 ```swift
 .package(
-    url: "https://github.com/lynnswap/WebKitTestWorkarounds.git",
+    url: "https://github.com/lynns-lab/WebKitTestWorkarounds.git",
     branch: "main"
 )
 ```
@@ -82,24 +82,6 @@ When updating from `WebKitScreenTimeWorkaround` 0.3.0, use the package URL and `
 ## Documentation
 
 [API documentation](https://lynns-lab.github.io/WebKitTestWorkarounds/documentation/webkittestworkarounds/)
-
-## Tests
-
-Run the package tests on an iOS simulator. The suite includes a live test that stops and restores `intelligencetasksd` on that Simulator:
-
-```sh
-xcodebuild test \
-    -scheme WebKitTestWorkarounds \
-    -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.0'
-```
-
-Run the Screen Time and window occlusion tests on a Mac:
-
-```sh
-xcodebuild test \
-    -scheme WebKitTestWorkarounds \
-    -destination 'platform=macOS,arch=arm64'
-```
 
 ## License
 
