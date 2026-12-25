@@ -3,8 +3,6 @@ name: CI
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -52,16 +50,22 @@ jobs:
           echo "SIMULATOR_UDID=${simulator_id}" >> "$GITHUB_ENV"
           xcrun simctl boot "$simulator_id"
       - name: Build for iOS
+        if: matrix.ios_major == '27'
         run: |
           xcodebuild build -scheme WebKitTestWorkarounds \
             -destination 'generic/platform=iOS' \
             -derivedDataPath "$RUNNER_TEMP/DeviceDerivedData" \
+            ARCHS=arm64 \
+            DEBUG_INFORMATION_FORMAT=dwarf \
             CODE_SIGNING_ALLOWED=NO
       - name: Build documentation
+        if: matrix.ios_major == '27'
         run: |
           xcodebuild docbuild -scheme WebKitTestWorkarounds \
             -destination 'generic/platform=iOS' \
             -derivedDataPath "$RUNNER_TEMP/DeviceDerivedData" \
+            ARCHS=arm64 \
+            DEBUG_INFORMATION_FORMAT=dwarf \
             CODE_SIGNING_ALLOWED=NO \
             OTHER_DOCC_FLAGS='--warnings-as-errors --analyze --experimental-documentation-coverage --coverage-summary-level detailed'
       - name: Wait for the iOS Simulator
@@ -74,7 +78,9 @@ jobs:
             -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
             -parallel-testing-enabled NO \
             -derivedDataPath "$RUNNER_TEMP/SimulatorDerivedData" \
-            -resultBundlePath "$RUNNER_TEMP/TestResults.xcresult"
+            -resultBundlePath "$RUNNER_TEMP/TestResults.xcresult" \
+            ARCHS=arm64 \
+            DEBUG_INFORMATION_FORMAT=dwarf
       - name: Delete the test Simulator
         if: always() && env.SIMULATOR_UDID != ''
         timeout-minutes: 2
@@ -112,7 +118,9 @@ jobs:
           xcodebuild test -scheme WebKitTestWorkarounds \
             -destination 'platform=macOS,arch=arm64' \
             -derivedDataPath "$RUNNER_TEMP/MacDerivedData" \
-            -resultBundlePath "$RUNNER_TEMP/MacTestResults.xcresult"
+            -resultBundlePath "$RUNNER_TEMP/MacTestResults.xcresult" \
+            ARCHS=arm64 \
+            DEBUG_INFORMATION_FORMAT=dwarf
       - name: Preserve failed test diagnostics
         if: always() && (failure() || cancelled())
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
