@@ -35,7 +35,7 @@ jobs:
         run: |
           xcodebuild -version
           xcrun swift --version
-      - name: Start the iOS Simulator before building
+      - name: Prepare the iOS Simulator
         timeout-minutes: 2
         run: |
           device_type="com.apple.CoreSimulator.SimDeviceType.iPhone-17"
@@ -52,7 +52,7 @@ jobs:
           fi
           simulator_id="$("${create_simulator[@]}" "WebKitTestWorkarounds CI" "$device_type" "$runtime")"
           echo "SIMULATOR_UDID=${simulator_id}" >> "$GITHUB_ENV"
-          xcrun simctl boot "$simulator_id"
+
       - name: Build for iOS
         if: matrix.ios_major == '27'
         run: |
@@ -72,9 +72,6 @@ jobs:
             DEBUG_INFORMATION_FORMAT=dwarf \
             CODE_SIGNING_ALLOWED=NO \
             OTHER_DOCC_FLAGS='--warnings-as-errors --analyze --experimental-documentation-coverage --coverage-summary-level detailed'
-      - name: Wait for the iOS Simulator
-        timeout-minutes: 5
-        run: xcrun simctl bootstatus "$SIMULATOR_UDID" -b
 
       - name: Test on iOS Simulator
         run: |
